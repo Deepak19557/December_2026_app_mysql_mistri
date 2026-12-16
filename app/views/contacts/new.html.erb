@@ -1,0 +1,83 @@
+<% content_for :title, "Contact Us — MistriApp" %>
+
+<section class="hero-wash border-b border-line py-10">
+  <div class="page-frame max-w-5xl">
+    <nav class="text-xs font-semibold text-ink-muted mb-3">
+      <%= link_to "Home", root_path, class: "hover:text-indigo-700" %> / Contact us
+    </nav>
+    <h1 class="text-3xl font-extrabold text-ink">We're here to help</h1>
+    <p class="mt-2 max-w-2xl text-sm text-ink-muted">Stuck on a booking, unsure about a quote, or just have a question? Write to us. A real person from our team reads every message and will get back to you.</p>
+  </div>
+</section>
+
+<section class="page-frame py-10 max-w-5xl grid gap-8 lg:grid-cols-[1.35fr_1fr]">
+  <div class="rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-sm">
+    <h2 class="text-xl font-extrabold text-ink">Send us a message</h2>
+    <p class="mt-1 text-sm text-ink-muted">Tell us a little about what's going on. We usually reply within one working day.</p>
+
+    <%= form_with model: @contact, class: "mt-6 space-y-4" do |f| %>
+      <% if @contact.errors.any? %>
+        <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-800">
+          <%= @contact.errors.full_messages.to_sentence %>
+        </div>
+      <% end %>
+
+      <div>
+        <%= f.label :name, "Your name", class: "block text-xs font-bold text-ink mb-1.5" %>
+        <%= f.text_field :name, placeholder: "e.g. Rahul Sharma", required: true, class: "form-input" %>
+      </div>
+
+      <div>
+        <%= f.label :email, "Email address", class: "block text-xs font-bold text-ink mb-1.5" %>
+        <%= f.email_field :email, placeholder: "you@example.com", required: true, class: "form-input" %>
+      </div>
+
+      <div>
+        <%= f.label :subject, "What's it about?", class: "block text-xs font-bold text-ink mb-1.5" %>
+        <%= f.select :subject, Contact::TOPICS, { prompt: "Choose a topic" }, required: true, class: "form-input" %>
+      </div>
+
+      <div>
+        <%= f.label :message, "Your message", class: "block text-xs font-bold text-ink mb-1.5" %>
+        <%= f.text_area :message, rows: 5, placeholder: "Tell us what happened or what you need help with…", required: true, class: "form-input" %>
+        <p class="mt-1 text-[11px] text-ink-muted">If it's about a booking, add the booking ID (e.g. MB-2026-1001) so we can find it straight away.</p>
+      </div>
+
+      <%= f.submit "Send message", class: "btn-primary bg-brand-gradient w-full sm:w-auto" %>
+    <% end %>
+  </div>
+
+  <div class="space-y-5">
+    <div class="rounded-3xl border border-line bg-white p-6 shadow-sm space-y-4">
+      <h2 class="text-lg font-extrabold text-ink">Prefer to talk?</h2>
+      <p class="text-sm text-ink-muted">You can also call or email us directly.</p>
+      <div class="space-y-3 text-sm">
+        <div>
+          <p class="text-xs font-bold text-ink-muted">Call us</p>
+          <p class="font-bold text-ink">+91 98765 43210</p>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-ink-muted">Email us</p>
+          <p class="font-bold text-indigo-700">support@mistriapp.com</p>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-ink-muted">Support hours</p>
+          <p class="font-semibold text-ink">Mon – Sat, 9 AM – 7 PM</p>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-ink-muted">Office</p>
+          <p class="font-semibold text-ink">Indore IT Park, 4th Floor, Madhya Pradesh, India</p>
+        </div>
+      </div>
+      <p class="rounded-xl bg-rose-50 border border-rose-100 p-3 text-xs font-semibold text-rose-800">
+        If you feel unsafe during a job, call 112 first, then let us know.
+      </p>
+    </div>
+
+    <div class="rounded-3xl border border-indigo-100 bg-indigo-50/50 p-6">
+      <h2 class="text-base font-extrabold text-ink">Looking for a quick answer?</h2>
+      <p class="mt-1 text-xs text-ink-muted">Most questions about bookings, quotes and payments are already answered in our Help Center.</p>
+      <%= link_to "Visit the Help Center", help_center_path, class: "mt-4 btn-secondary btn-sm" %>
+    </div>
+  </div>
+</section>

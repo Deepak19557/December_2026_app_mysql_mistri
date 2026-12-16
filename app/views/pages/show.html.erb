@@ -1,0 +1,31 @@
+<% is_terms = @slug == "terms-of-service" %>
+<% content_for :title, "#{is_terms ? 'Terms of Service' : 'Privacy Policy'} — MistriApp" %>
+
+<section class="page-frame py-10 max-w-4xl">
+  <div class="rounded-3xl border border-line bg-white p-6 sm:p-10 shadow-sm space-y-6">
+    <h1 class="text-3xl font-extrabold text-ink"><%= is_terms ? "Terms of Service" : "Privacy Policy" %></h1>
+    <p class="text-xs font-semibold text-ink-muted">Last updated: <%= Date.current.strftime("%B %Y") %></p>
+
+    <% if is_terms %>
+      <div class="space-y-4 text-sm text-ink-muted leading-relaxed">
+        <h2 class="text-base font-extrabold text-ink">1. About MistriApp</h2>
+        <p>MistriApp is an online marketplace that connects people who need home services ("Customers") with independent skilled workers such as plumbers, electricians, carpenters, painters, and masons ("Mistris").</p>
+        <h2 class="text-base font-extrabold text-ink">2. Bookings &amp; Quotes</h2>
+        <p>Customers may post service requests and compare quotes submitted by local Mistris. Once a quote is accepted, both parties agree to communicate clearly and honor the scheduled date and time.</p>
+        <h2 class="text-base font-extrabold text-ink">3. Prices &amp; Payments</h2>
+        <p>No advance payments are collected through MistriApp. Customers pay the agreed rate directly to the Mistri upon satisfactory completion of work.</p>
+        <h2 class="text-base font-extrabold text-ink">4. Reviews &amp; Conduct</h2>
+        <p>Only customers with completed bookings can leave ratings and reviews. Abusive behavior, spam, or unsafe conduct may result in account suspension.</p>
+      </div>
+    <% else %>
+      <div class="space-y-4 text-sm text-ink-muted leading-relaxed">
+        <h2 class="text-base font-extrabold text-ink">1. Information We Collect</h2>
+        <p>We collect account details (name, email address, phone number, city/address) and booking details solely to connect Customers with local Mistris and provide support.</p>
+        <h2 class="text-base font-extrabold text-ink">2. How We Use Information</h2>
+        <p>Your address and contact details are shared only for fulfilling active service requests and booking chats. We never sell your personal data to third parties.</p>
+        <h2 class="text-base font-extrabold text-ink">3. Data Security &amp; Contact</h2>
+        <p>Passwords are securely hashed using bcrypt. For privacy questions, reach us at <%= link_to "Contact Us", new_contact_path, class: "text-indigo-700 font-bold underline" %>.</p>
+      </div>
+    <% end %>
+  </div>
+</section>

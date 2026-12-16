@@ -1,0 +1,77 @@
+<div id="chatbot"
+     data-controller="chatbot"
+     data-chatbot-url-value="<%= chatbot_messages_path %>"
+     data-chatbot-switched-value="<%= {
+       bgh: 'हाँ भइया, अब हम बघेली मा बतियाब — आपन बोली, आपन मिठास! जउन पूछै के होय, पूछा।',
+       hi: 'ठीक है! अब मैं हिंदी में जवाब दूँगा। बताइए, क्या जानना है?',
+       en: "Sure! I'll answer in English from now on. What would you like to know?"
+     }.to_json %>">
+
+  <button type="button"
+          class="fixed bottom-5 right-4 md:right-6 z-40 h-14 px-4 rounded-full bg-indigo-700 text-white shadow-lg shadow-indigo-900/25 flex items-center gap-2 hover:bg-indigo-800 cursor-pointer transition"
+          aria-label="Ask the helper" aria-expanded="false" aria-controls="chatbot-panel"
+          data-chatbot-target="launcher" data-action="chatbot#toggle">
+    <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.5 12a8.5 8.5 0 01-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1120.5 12z"/></svg>
+    <span class="text-sm font-semibold hidden sm:inline">Need help?</span>
+  </button>
+
+  <section id="chatbot-panel" role="dialog" aria-labelledby="chatbot-title" hidden data-chatbot-target="panel"
+           class="fixed z-50 inset-x-3 bottom-4 h-[75dvh] rounded-3xl sm:inset-x-auto sm:right-6 sm:bottom-24 sm:w-[380px] sm:h-[520px] bg-white border border-line shadow-2xl flex flex-col overflow-hidden">
+    <header class="flex items-center gap-3 px-4 py-3 bg-indigo-700 text-white">
+      <span class="w-10 h-10 shrink-0 rounded-full bg-white/15 flex items-center justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.5 12a8.5 8.5 0 01-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1120.5 12z"/></svg>
+      </span>
+      <div class="min-w-0 flex-1">
+        <h2 id="chatbot-title" class="font-bold leading-tight">MistriApp helper</h2>
+        <p class="text-xs text-indigo-100">Ask in Bagheli, Hindi or English</p>
+      </div>
+      <button type="button" class="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+              aria-label="Close helper" data-action="chatbot#close">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="flex items-center gap-2 px-4 py-2 border-b border-line bg-indigo-50/60">
+      <span class="text-xs font-semibold text-ink-muted shrink-0">Reply in:</span>
+      <div class="flex gap-1.5">
+        <button type="button" aria-pressed="true"
+                class="rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer aria-pressed:bg-indigo-700 aria-pressed:border-indigo-700 aria-pressed:text-white"
+                data-chatbot-target="langButton" data-chatbot-lang-param="bgh" data-action="chatbot#chooseLang">बघेली</button>
+        <button type="button" aria-pressed="false"
+                class="rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer aria-pressed:bg-indigo-700 aria-pressed:border-indigo-700 aria-pressed:text-white"
+                data-chatbot-target="langButton" data-chatbot-lang-param="hi" data-action="chatbot#chooseLang">हिंदी</button>
+        <button type="button" aria-pressed="false"
+                class="rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer aria-pressed:bg-indigo-700 aria-pressed:border-indigo-700 aria-pressed:text-white"
+                data-chatbot-target="langButton" data-chatbot-lang-param="en" data-action="chatbot#chooseLang">English</button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scrollbar px-4 py-4 space-y-3 bg-canvas" role="log" aria-live="polite" data-chatbot-target="log">
+      <div class="max-w-[85%] w-fit rounded-2xl rounded-tl-md bg-white border border-line px-3.5 py-2.5 text-sm leading-relaxed text-ink" data-chatbot-target="greeting">
+        राम-राम! हम हईं MistriApp के सहायक। मिस्त्री, मजूरी, दाम-पइसा या बुकिंग के बारे मा जउन पूछै के होय, निसंकोच पूछ ल्या।
+      </div>
+      <div class="flex flex-wrap gap-2" data-chatbot-target="suggestions">
+        <button type="button" class="rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+                data-action="chatbot#ask" data-chatbot-question-param="How do I book a mistri?">How do I book?</button>
+        <button type="button" class="rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+                data-action="chatbot#ask" data-chatbot-question-param="पइसा कब देय का है?">पइसा कब देय का है?</button>
+        <button type="button" class="rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+                data-action="chatbot#ask" data-chatbot-question-param="मिस्त्री कइसे बनी?">मिस्त्री कइसे बनी?</button>
+        <button type="button" class="rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+                data-action="chatbot#ask" data-chatbot-question-param="How do I cancel a booking?">Cancel booking</button>
+      </div>
+    </div>
+
+    <div class="border-t border-line bg-white px-3 py-3 space-y-1.5">
+      <form class="flex items-center gap-2" data-action="submit->chatbot#send">
+        <label for="chatbot-input" class="sr-only">Type your question…</label>
+        <input id="chatbot-input" type="text" autocomplete="off" maxlength="500" placeholder="Type your question…" class="form-input flex-1 min-w-0 h-11" data-chatbot-target="input">
+        <button type="submit" class="h-11 w-11 shrink-0 rounded-xl bg-indigo-700 text-white flex items-center justify-center hover:bg-indigo-800 cursor-pointer disabled:opacity-50"
+                aria-label="Send" data-chatbot-target="sendButton">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4 18-7z"/></svg>
+        </button>
+      </form>
+      <p class="text-[11px] text-ink-muted">Answers are for general help only. Never share passwords or OTPs here.</p>
+    </div>
+  </section>
+</div>

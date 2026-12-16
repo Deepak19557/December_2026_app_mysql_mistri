@@ -1,0 +1,18 @@
+<% content_for :title, "#{@category_name} — Help Center" %>
+
+<section class="page-frame py-10 max-w-4xl space-y-6">
+  <%= link_to "← Back to Help Center", help_center_path, class: "text-xs font-bold text-indigo-700 hover:underline" %>
+  <div>
+    <h1 class="text-3xl font-extrabold text-ink"><%= @category_name %></h1>
+    <p class="mt-1 text-sm text-ink-muted"><%= @category_description %></p>
+  </div>
+
+  <div class="space-y-3">
+    <% @articles.each do |article| %>
+      <%= link_to help_center_article_path(article.category_slug, article.slug), class: "block rounded-2xl border border-line bg-white p-5 hover:border-indigo-300 transition" do %>
+        <h2 class="text-base font-extrabold text-ink"><%= article.display_title %></h2>
+        <p class="mt-1 text-sm text-ink-muted line-clamp-2"><%= article.display_body %></p>
+      <% end %>
+    <% end %>
+  </div>
+</section>

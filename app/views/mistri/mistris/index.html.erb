@@ -1,0 +1,101 @@
+<% content_for :title, "Find Mistri — MistriApp" %>
+
+<section class="hero-wash border-b border-line py-9">
+  <div class="page-frame">
+    <p class="inline-flex items-center gap-2 rounded-full bg-indigo-100/70 px-3.5 py-1 text-xs font-bold text-indigo-800">Trusted • Verified • Professional</p>
+    <h1 class="mt-3 text-3xl font-extrabold text-ink">Find the Right Mistri for Your Work</h1>
+    <p class="mt-2 max-w-2xl text-sm text-ink-muted">Get skilled, verified and experienced mistris for all your home repair and maintenance needs. Compare profiles, ratings and book instantly.</p>
+
+    <div class="mt-6 grid gap-3 sm:grid-cols-3 max-w-3xl">
+      <div class="rounded-2xl bg-white/90 border border-indigo-100 px-4 py-3 text-xs">
+        <span class="font-extrabold text-indigo-700">1. Search Service</span> — Find the service you need
+      </div>
+      <div class="rounded-2xl bg-white/90 border border-indigo-100 px-4 py-3 text-xs">
+        <span class="font-extrabold text-indigo-700">2. Compare Profiles</span> — Check ratings, experience &amp; price
+      </div>
+      <div class="rounded-2xl bg-white/90 border border-indigo-100 px-4 py-3 text-xs">
+        <span class="font-extrabold text-indigo-700">3. Book &amp; Get It Done</span> — Schedule and get it done easily
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-frame py-8 space-y-6">
+  <!-- Filter Bar -->
+  <%= form_with url: mistri_mistris_path, method: :get, local: true, class: "rounded-2xl border border-line bg-white p-4 shadow-sm space-y-3" do |f| %>
+    <div class="grid gap-3 md:grid-cols-4">
+      <%= f.search_field :query, value: params[:query], placeholder: "Search mistris by name or service...", class: "form-input" %>
+      <%= f.select :category_id, options_from_collection_for_select(@categories, :id, :name, params[:category_id]), { include_blank: "All Categories" }, class: "form-input" %>
+      <%= f.search_field :location, value: params[:location], placeholder: "Location / City", class: "form-input" %>
+      <%= f.select :sort, [["Newest first", "newest"], ["Rate: low to high", "rate_asc"], ["Rate: high to low", "rate_desc"], ["Most experienced", "experience"]], { selected: params[:sort] }, class: "form-input" %>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <label class="inline-flex items-center gap-2 text-sm font-semibold text-ink cursor-pointer">
+        <%= check_box_tag :verified, "1", params[:verified] == "1", class: "h-4 w-4 rounded border-slate-300 text-indigo-600" %>
+        Verified mistris only
+      </label>
+      <div class="flex items-center gap-2">
+        <%= link_to "Clear all filters", mistri_mistris_path, class: "btn-secondary btn-sm" %>
+        <%= f.submit "Apply Filters", class: "btn-primary btn-sm bg-brand-gradient" %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Results -->
+  <% if @mistris.any? %>
+    <div class="space-y-3">
+      <% @mistris.each do |mistri| %>
+        <article class="grid gap-4 rounded-2xl border border-line bg-white p-4 sm:p-5 shadow-sm transition hover:border-indigo-200 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-center">
+          <div class="flex items-start gap-4 min-w-0">
+            <div class="relative shrink-0">
+              <%= mistri_avatar_html(mistri) %>
+              <% if mistri.verified? %>
+                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[8.5px] font-bold text-white ring-2 ring-white">Verified</span>
+              <% end %>
+            </div>
+            <div class="min-w-0">
+              <h2 class="flex items-center gap-1.5 text-base font-extrabold text-ink">
+                <%= link_to mistri.name, mistri_mistri_path(mistri), class: "truncate hover:text-indigo-700" %>
+                <%= verified_shield_badge_svg if mistri.verified? %>
+              </h2>
+              <p class="text-xs text-ink-muted mt-0.5">
+                <%= mistri.category&.display_name || "Specialist" %>
+                <% if mistri.experience_years.positive? %> • <%= mistri.experience_years %>+ Years Experience<% end %>
+                <% if mistri.city.present? %> • <%= mistri.city %><% end %>
+              </p>
+              <p class="mt-1 text-xs"><%= star_rating_display(mistri.average_rating, mistri.reviews_count) %></p>
+              <% if mistri.bio.present? %>
+                <p class="mt-2 text-xs text-ink-muted line-clamp-2"><%= mistri.bio %></p>
+              <% end %>
+            </div>
+          </div>
+
+          <ul class="flex flex-wrap gap-2">
+            <% mistri.skills_array.first(4).each do |skill| %>
+              <li class="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-ink-muted"><%= skill %></li>
+            <% end %>
+          </ul>
+
+          <div class="flex flex-col gap-2 md:items-end">
+            <% if mistri.formatted_rate.present? %>
+              <p class="text-sm font-extrabold text-teal-700"><%= mistri.formatted_rate %></p>
+            <% end %>
+            <div class="flex gap-2">
+              <%= link_to "View Profile", mistri_mistri_path(mistri), class: "btn-secondary btn-sm" %>
+              <% if mistri.category %>
+                <%= link_to "Book Now", new_category_booking_path(mistri.category, mistri_id: mistri.id), class: "btn-primary btn-sm bg-brand-gradient" %>
+              <% end %>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="rounded-3xl border border-line bg-white p-10 text-center">
+      <h2 class="text-lg font-extrabold text-ink">No mistris match those filters</h2>
+      <p class="mt-1 text-sm text-ink-muted">Try clearing filters or selecting another service category.</p>
+      <%= link_to "Reset Filters", mistri_mistris_path, class: "mt-4 btn-primary" %>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,206 @@
+<% content_for :title, "Booking #{@booking.booking_code} — MistriApp" %>
+
+<section class="page-frame py-8 max-w-5xl space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <nav class="text-xs font-semibold text-ink-muted flex items-center gap-2">
+      <%= link_to(Current.user.mistri? ? "Mistri Portal" : "My Bookings", Current.user.mistri? ? mistri_dashboard_path : bookings_path, class: "hover:text-indigo-700") %> /
+      <span class="text-ink font-mono"><%= @booking.booking_code %></span>
+    </nav>
+    <%= booking_status_badge(@booking.status) %>
+  </div>
+
+  <!-- Main Booking Overview -->
+  <div class="rounded-3xl border border-indigo-100 bg-white p-6 sm:p-8 shadow-sm space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700"><%= @booking.category.display_name %></span>
+        <h1 class="mt-1 text-2xl font-extrabold text-ink"><%= @booking.title %></h1>
+        <p class="mt-2 text-sm text-ink-muted leading-relaxed"><%= @booking.description %></p>
+      </div>
+      <% if @booking.agreed_price %>
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-5 py-3 text-right shrink-0">
+          <p class="text-[11px] font-bold uppercase text-emerald-700">Agreed Price</p>
+          <p class="text-2xl font-extrabold text-emerald-800">₹<%= @booking.agreed_price %></p>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3 border-t border-slate-100 pt-4 text-xs">
+      <div>
+        <p class="font-bold text-ink-muted uppercase">Customer</p>
+        <p class="mt-1 text-sm font-bold text-ink"><%= @booking.customer.name %></p>
+        <% if @booking.mistri_id == Current.user.id || @booking.customer_id == Current.user.id %>
+          <p class="text-ink-muted"><%= @booking.phone.presence || @booking.customer.phone %></p>
+        <% end %>
+      </div>
+      <div>
+        <p class="font-bold text-ink-muted uppercase">Schedule</p>
+        <p class="mt-1 text-sm font-bold text-ink"><%= @booking.preferred_date.strftime("%d %b %Y") %></p>
+        <p class="text-ink-muted"><%= @booking.preferred_slot %></p>
+      </div>
+      <div>
+        <p class="font-bold text-ink-muted uppercase">Location</p>
+        <p class="mt-1 text-sm font-bold text-ink"><%= @booking.city.presence || "Local" %></p>
+        <p class="text-ink-muted"><%= @booking.address %></p>
+      </div>
+    </div>
+
+    <% if @booking.photo.attached? %>
+      <div class="pt-2">
+        <p class="text-xs font-bold text-ink-muted uppercase mb-2">Attached Photo</p>
+        <%= image_tag @booking.photo, class: "max-h-64 rounded-2xl border border-line object-cover" %>
+      </div>
+    <% end %>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+      <% if Current.user.id == @booking.mistri_id && @booking.status == "hired" %>
+        <%= button_to "Start Work", start_work_booking_path(@booking), method: :patch, class: "btn-primary bg-brand-gradient" %>
+      <% end %>
+
+      <% if Current.user.id == @booking.customer_id && @booking.completable? %>
+        <%= button_to "Work Finished", complete_booking_path(@booking), method: :patch, class: "btn-primary bg-emerald-600 hover:bg-emerald-700" %>
+      <% end %>
+
+      <% if Current.user.id == @booking.customer_id && @booking.cancellable? %>
+        <%= button_to "Cancel Booking", cancel_booking_path(@booking), method: :patch, data: { turbo_confirm: "Cancel this booking?" }, class: "btn-danger" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <!-- Left Column: Quotes -->
+    <div class="rounded-3xl border border-line bg-white p-6 shadow-sm space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-ink">Quotes (<%= @quotes.count %>)</h2>
+        <% if @booking.mistri %>
+          <span class="text-xs font-bold text-emerald-700">Hired: <%= @booking.mistri.name %></span>
+        <% end %>
+      </div>
+
+      <% if Current.user.mistri? && %w[open quoted].include?(@booking.status) && !@quotes.exists?(mistri_id: Current.user.id) %>
+        <%= form_with model: [@booking, @new_quote], local: true, class: "rounded-2xl bg-indigo-50/60 border border-indigo-100 p-4 space-y-3" do |f| %>
+          <h3 class="text-sm font-extrabold text-indigo-950">Send Your Quote</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <%= f.label :amount, "Price (₹)", class: "block text-[11px] font-bold text-ink mb-1" %>
+              <%= f.number_field :amount, required: true, min: 50, class: "form-input py-2" %>
+            </div>
+            <div>
+              <%= f.label :rate_type, "Rate Type", class: "block text-[11px] font-bold text-ink mb-1" %>
+              <%= f.select :rate_type, [["Fixed", "fixed"], ["Per Day", "per_day"]], {}, class: "form-input py-2" %>
+            </div>
+            <div>
+              <%= f.label :estimated_days, "Days", class: "block text-[11px] font-bold text-ink mb-1" %>
+              <%= f.number_field :estimated_days, min: 1, value: 1, class: "form-input py-2" %>
+            </div>
+          </div>
+          <div>
+            <%= f.label :message, "Note for customer", class: "block text-[11px] font-bold text-ink mb-1" %>
+            <%= f.text_area :message, rows: 2, placeholder: "Explain what is included in your price…", class: "form-input py-2" %>
+          </div>
+          <%= f.submit "Send Quote", class: "btn-primary bg-brand-gradient btn-sm w-full" %>
+        <% end %>
+      <% end %>
+
+      <% if @quotes.any? %>
+        <div class="space-y-3">
+          <% @quotes.each do |quote| %>
+            <div class="rounded-2xl border p-4 <%= quote.status == 'accepted' ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white' %>">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <%= mistri_avatar_html(quote.mistri, size: "h-11 w-11", text_size: "text-sm") %>
+                  <div>
+                    <p class="font-bold text-sm text-ink flex items-center gap-1">
+                      <%= link_to quote.mistri.name, mistri_mistri_path(quote.mistri), class: "hover:text-indigo-700" %>
+                      <%= verified_shield_badge_svg(classes: "w-3.5 h-3.5 text-sky-500") if quote.mistri.verified? %>
+                    </p>
+                    <p class="text-[11px] text-ink-muted">
+                      <%= quote.mistri.experience_years %>+ yrs • <%= star_rating_display(quote.mistri.average_rating) %>
+                    </p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <p class="text-lg font-extrabold text-teal-700">₹<%= quote.amount %></p>
+                  <p class="text-[10px] font-semibold text-ink-muted"><%= quote.rate_type.humanize %> • <%= pluralize(quote.estimated_days, "day") %></p>
+                </div>
+              </div>
+
+              <% if quote.message.present? %>
+                <p class="mt-2.5 text-xs text-ink-muted bg-canvas rounded-xl p-2.5"><%= quote.message %></p>
+              <% end %>
+
+              <div class="mt-3 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider <%= quote.status == 'accepted' ? 'text-emerald-700' : 'text-ink-muted' %>">
+                  <%= quote.status.humanize %>
+                </span>
+                <% if Current.user.id == @booking.customer_id && %w[open quoted].include?(@booking.status) && quote.status == "pending" %>
+                  <%= button_to "Hire Mistri", hire_booking_path(@booking, quote_id: quote.id), method: :patch, class: "btn-primary btn-sm bg-brand-gradient" %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-ink-muted">No quotes yet. Verified mistris in <%= @booking.category.display_name %> will submit quotes shortly.</p>
+      <% end %>
+    </div>
+
+    <!-- Right Column: Direct Chat & Review -->
+    <div class="space-y-6">
+      <!-- Chat -->
+      <div class="rounded-3xl border border-line bg-white p-6 shadow-sm flex flex-col">
+        <h2 class="text-lg font-extrabold text-ink">Booking Chat</h2>
+        <p class="text-xs text-ink-muted">Only you and the mistri see messages here.</p>
+
+        <div class="mt-4 space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar bg-canvas rounded-2xl p-3.5 border border-slate-100">
+          <% if @messages.any? %>
+            <% @messages.each do |msg| %>
+              <% mine = msg.sender_id == Current.user.id %>
+              <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs <%= mine ? 'ml-auto bg-indigo-700 text-white' : 'bg-white border border-line text-ink' %>">
+                <p class="font-bold opacity-80 mb-0.5"><%= msg.sender.name %></p>
+                <p class="leading-relaxed"><%= msg.body %></p>
+              </div>
+            <% end %>
+          <% else %>
+            <p class="text-xs text-ink-muted text-center py-4">No messages yet. Say hello or ask about work details!</p>
+          <% end %>
+        </div>
+
+        <%= form_with model: [@booking, @new_message], local: true, class: "mt-3 flex gap-2" do |f| %>
+          <%= f.text_field :body, required: true, placeholder: "Write a message…", class: "form-input py-2.5 flex-1" %>
+          <%= f.submit "Send", class: "btn-primary bg-brand-gradient btn-sm px-5" %>
+        <% end %>
+      </div>
+
+      <!-- Review Section -->
+      <% if @booking.review.present? %>
+        <div class="rounded-3xl border border-amber-200 bg-amber-50/50 p-6 space-y-2">
+          <h2 class="text-base font-extrabold text-ink">Customer Rating</h2>
+          <p class="text-lg text-amber-500 font-bold"><%= "★" * @booking.review.rating %><%= "☆" * (5 - @booking.review.rating) %></p>
+          <% if @booking.review.comment.present? %>
+            <p class="text-sm text-ink-muted"><%= @booking.review.comment %></p>
+          <% end %>
+        </div>
+      <% elsif Current.user.id == @booking.customer_id && @booking.reviewable? %>
+        <div class="rounded-3xl border border-indigo-200 bg-indigo-50/40 p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-ink">Give Stars to <%= @booking.mistri.name %></h2>
+            <p class="text-xs text-ink-muted">Your rating helps other customers choose trusted mistris.</p>
+          </div>
+          <%= form_with model: [@booking, @new_review], local: true, class: "space-y-3" do |f| %>
+            <div>
+              <%= f.label :rating, "Rating (1 to 5 stars)", class: "block text-xs font-bold text-ink mb-1" %>
+              <%= f.select :rating, [["5 Stars — Excellent", 5], ["4 Stars — Good", 4], ["3 Stars — Okay", 3], ["2 Stars — Poor", 2], ["1 Star — Very Poor", 1]], {}, class: "form-input" %>
+            </div>
+            <div>
+              <%= f.label :comment, "Review Comment", class: "block text-xs font-bold text-ink mb-1" %>
+              <%= f.text_area :comment, rows: 3, placeholder: "Share how the work went…", class: "form-input" %>
+            </div>
+            <%= f.submit "Submit Review", class: "btn-primary bg-brand-gradient" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

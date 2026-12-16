@@ -1,0 +1,88 @@
+<% content_for :title, "#{@mistri.name} — MistriApp" %>
+
+<section class="page-frame py-8 space-y-6">
+  <nav class="text-xs font-semibold text-ink-muted flex items-center gap-2">
+    <%= link_to "Home", root_path, class: "hover:text-indigo-700" %> /
+    <%= link_to "Find Mistri", mistri_mistris_path, class: "hover:text-indigo-700" %> /
+    <span class="text-ink"><%= @mistri.name %></span>
+  </nav>
+
+  <div class="rounded-3xl border border-indigo-100 bg-white p-6 sm:p-8 shadow-sm">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex items-start gap-5">
+        <%= mistri_avatar_html(@mistri, size: "h-20 w-20", text_size: "text-2xl") %>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-2xl font-extrabold text-ink"><%= @mistri.name %></h1>
+            <% if @mistri.verified? %>
+              <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                <%= verified_shield_badge_svg(classes: "w-3.5 h-3.5 text-emerald-600") %> Verified Mistri
+              </span>
+            <% end %>
+            <span class="rounded-full px-2.5 py-0.5 text-xs font-bold <%= @mistri.available? ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600' %>">
+              <%= @mistri.available? ? "Available Now" : "Currently Busy" %>
+            </span>
+          </div>
+          <p class="mt-1 text-sm font-semibold text-indigo-700">
+            <%= @mistri.category&.display_name || "Specialist" %> • <%= @mistri.experience_years %>+ Years Experience
+          </p>
+          <p class="mt-1 text-xs text-ink-muted"><%= [@mistri.city, @mistri.address].compact_blank.join(" — ") %></p>
+          <div class="mt-2 flex items-center gap-4 text-xs">
+            <span><%= star_rating_display(@mistri.average_rating, @mistri.reviews_count) %></span>
+            <span class="text-ink-muted">• <strong><%= @completed_count %></strong> jobs completed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:items-end gap-2">
+        <% if @mistri.formatted_rate %>
+          <p class="text-xs font-semibold text-ink-muted">Standard Rate</p>
+          <p class="text-2xl font-extrabold text-teal-700"><%= @mistri.formatted_rate %></p>
+        <% end %>
+        <% if @mistri.category %>
+          <%= link_to "Book #{@mistri.name}", new_category_booking_path(@mistri.category, mistri_id: @mistri.id), class: "btn-primary bg-brand-gradient" %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-6 md:grid-cols-2 border-t border-slate-100 pt-6">
+      <div>
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-ink-muted">About</h2>
+        <p class="mt-2 text-sm text-ink leading-relaxed">
+          <%= @mistri.bio.presence || @mistri.category&.display_tagline %>
+        </p>
+      </div>
+      <div>
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-ink-muted">Skills &amp; Specialties</h2>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <% @mistri.skills_array.each do |skill| %>
+            <span class="rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800"><%= skill %></span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <div class="rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-sm">
+    <h2 class="text-lg font-extrabold text-ink">Customer Reviews (<%= @reviews.count %>)</h2>
+    <% if @reviews.any? %>
+      <div class="mt-4 space-y-4">
+        <% @reviews.each do |review| %>
+          <div class="rounded-2xl border border-slate-100 bg-canvas p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-bold text-ink"><%= review.customer.name %></p>
+              <p class="text-xs font-bold text-amber-600"><%= "★" * review.rating %><%= "☆" * (5 - review.rating) %></p>
+            </div>
+            <% if review.comment.present? %>
+              <p class="mt-1.5 text-sm text-ink-muted"><%= review.comment %></p>
+            <% end %>
+            <p class="mt-1 text-[11px] text-slate-400"><%= review.created_at.strftime("%d %b %Y") %></p>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="mt-2 text-sm text-ink-muted">No customer reviews yet. Book this mistri and share your experience after completion!</p>
+    <% end %>
+  </div>
+</section>

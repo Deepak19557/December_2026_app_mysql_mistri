@@ -1,0 +1,137 @@
+<header class="sticky top-0 z-50 px-3 sm:px-4 xl:px-8 pt-1.5" data-controller="mobile-menu" data-action="keydown.esc@window->mobile-menu#closeOnEscape">
+  <div class="pointer-events-none absolute inset-0 -z-10 bg-white/40 backdrop-blur-md" aria-hidden="true"></div>
+  <div class="max-w-[1440px] mx-auto bg-white rounded-[18px] border border-indigo-100/60 shadow-[0_10px_30px_-12px_rgba(76,29,149,0.18)] px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+    <div class="flex min-w-0 items-center gap-2 sm:gap-6 lg:gap-8">
+      <button type="button"
+              data-action="click->mobile-menu#open"
+              class="md:hidden p-2 -ml-2 rounded-xl active:scale-95 transition-all text-slate-600 hover:text-indigo-600 hover:bg-slate-50"
+              aria-label="Open navigation menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <%= link_to root_path, class: "flex items-center gap-2 group transition-transform active:scale-95 shrink-0" do %>
+        <%= brand_mark_svg %>
+        <span class="hidden min-[340px]:inline text-base min-[400px]:text-lg sm:text-xl md:text-[24px] font-extrabold tracking-[-0.03em] leading-none">
+          <span class="text-brand-gradient">MISTRI</span><span class="text-brand-900">APP</span>
+        </span>
+      <% end %>
+
+      <nav class="hidden md:flex items-center gap-1 lg:ml-3">
+        <%= link_to categories_path, class: "px-2.5 lg:px-4 h-10 text-[13px] font-bold rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap #{current_page?(categories_path) ? 'bg-indigo-50 text-indigo-700' : 'text-ink hover:text-indigo-700 hover:bg-indigo-50/60'}" do %>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          <%= t("nav.services") %>
+        <% end %>
+
+        <%= link_to mistri_mistris_path, class: "px-2.5 lg:px-4 h-10 text-[13px] font-bold rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap #{current_page?(mistri_mistris_path) ? 'bg-indigo-50 text-indigo-700' : 'text-ink hover:text-indigo-700 hover:bg-indigo-50/60'}" do %>
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 20.5c0-4.1 3.8-7 8.5-7s8.5 2.9 8.5 7a1 1 0 01-1 1h-15a1 1 0 01-1-1z"/></svg>
+          <%= t("nav.find_mistri") %>
+        <% end %>
+
+        <%= link_to help_center_path, class: "px-2.5 lg:px-4 h-10 text-[13px] font-bold rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap #{current_page?(help_center_path) ? 'bg-indigo-50 text-indigo-700' : 'text-ink hover:text-indigo-700 hover:bg-indigo-50/60'}" do %>
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm-.1 5.3c-1.5 0-2.6.8-3 2a1 1 0 001.9.6c.1-.4.5-.6 1.1-.6.7 0 1.2.4 1.2 1 0 .4-.2.6-.8 1-.8.5-1.4 1.1-1.4 2.2v.3a1 1 0 002 0v-.3c0-.2.1-.3.6-.7.8-.5 1.6-1.2 1.6-2.5 0-1.8-1.4-3-3.2-3zM12 15.5a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z" clip-rule="evenodd"/></svg>
+          <%= t("nav.help_center") %>
+        <% end %>
+
+        <% if Current.user %>
+          <% if Current.user.mistri? %>
+            <%= link_to mistri_dashboard_path, class: "px-2.5 lg:px-4 h-10 text-[13px] font-bold rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/70" do %>
+              <%= t("nav.mistri_dashboard") %>
+            <% end %>
+            <%= link_to mistri_earnings_path, class: "px-2.5 lg:px-3 h-10 text-[13px] font-bold rounded-xl transition-colors flex items-center gap-1.5 whitespace-nowrap text-emerald-700 hover:bg-emerald-50" do %>
+              ₹<%= ActiveSupport::NumberHelper.number_to_delimited(Current.user.wallet_balance) %>
+            <% end %>
+          <% else %>
+            <%= link_to bookings_path, class: "px-2.5 lg:px-4 h-10 text-[13px] font-bold rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/70" do %>
+              <%= t("nav.my_bookings") %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </nav>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
+      <details class="relative shrink-0 group/locale">
+        <summary class="list-none cursor-pointer flex items-center gap-1 h-9 sm:h-[38px] px-2.5 sm:px-3.5 rounded-xl bg-slate-100/80 text-[12px] sm:text-[13px] font-bold text-ink hover:bg-slate-200/70 transition-colors" aria-label="Language">
+          <%= I18n.locale.to_s.upcase %>
+          <svg class="w-3.5 h-3.5 transition-transform group-open/locale:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>
+        </summary>
+        <div class="absolute right-0 mt-2 w-36 rounded-xl bg-white border border-line shadow-xl p-1.5 z-50">
+          <%= link_to url_for(locale: "en"), class: "flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold #{I18n.locale == :en ? 'bg-indigo-50 text-indigo-700' : 'text-ink hover:bg-slate-50'}" do %>
+            English <span class="text-[11px] font-bold opacity-60">EN</span>
+          <% end %>
+          <%= link_to url_for(locale: "hi"), class: "flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold #{I18n.locale == :hi ? 'bg-indigo-50 text-indigo-700' : 'text-ink hover:bg-slate-50'}" do %>
+            हिन्दी <span class="text-[11px] font-bold opacity-60">HI</span>
+          <% end %>
+        </div>
+      </details>
+
+      <% if Current.user %>
+        <details class="relative shrink-0">
+          <summary class="list-none cursor-pointer inline-flex items-center gap-2 h-9 sm:h-[38px] pl-1.5 pr-3 rounded-xl border border-indigo-100 bg-indigo-50/70 text-xs sm:text-[13px] font-bold text-indigo-900 hover:bg-indigo-100/70 transition">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-gradient text-white text-xs font-extrabold"><%= Current.user.initials %></span>
+            <span class="hidden sm:inline max-w-[110px] truncate"><%= Current.user.name %></span>
+          </summary>
+          <div class="absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-line shadow-xl p-2 z-50 space-y-1">
+            <div class="px-3 py-2 border-b border-slate-100">
+              <p class="text-xs font-bold text-ink truncate"><%= Current.user.name %></p>
+              <p class="text-[11px] text-ink-muted capitalize"><%= Current.user.role %> Account</p>
+            </div>
+            <% if Current.user.mistri? %>
+              <%= link_to "Mistri Portal", mistri_dashboard_path, class: "block px-3 py-2 rounded-xl text-sm font-semibold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+              <%= link_to "Wallet & Earnings", mistri_earnings_path, class: "block px-3 py-2 rounded-xl text-sm font-semibold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+              <%= link_to "Public Profile", mistri_mistri_path(Current.user), class: "block px-3 py-2 rounded-xl text-sm font-semibold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+            <% else %>
+              <%= link_to "My Bookings", bookings_path, class: "block px-3 py-2 rounded-xl text-sm font-semibold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+              <%= link_to "New Booking", categories_path, class: "block px-3 py-2 rounded-xl text-sm font-semibold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+            <% end %>
+            <%= button_to t("nav.sign_out"), session_path, method: :delete, class: "w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer" %>
+          </div>
+        </details>
+      <% else %>
+        <%= link_to new_session_path, class: "inline-flex items-center gap-2 h-9 sm:h-[38px] px-3.5 sm:px-6 rounded-xl bg-brand-gradient text-white text-xs sm:text-[13px] font-bold shadow-md shadow-indigo-200 hover:brightness-110 transition-all active:scale-95 shrink-0" do %>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 10-16 0"/><circle cx="12" cy="8" r="4"/></svg>
+          <%= t("nav.sign_in") %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div data-mobile-menu-target="backdrop" data-action="click->mobile-menu#close" class="hidden fixed inset-0 bg-night-800/50 backdrop-blur-sm z-50 md:hidden"></div>
+  <aside data-mobile-menu-target="sidebar" class="fixed top-0 left-0 bottom-0 w-72 max-w-[80vw] bg-white z-50 transform -translate-x-full transition-transform duration-300 ease-in-out md:hidden shadow-2xl flex flex-col">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <%= brand_mark_svg(classes: "h-8 w-8") %>
+        <span class="text-lg font-extrabold tracking-[-0.03em]">
+          <span class="text-brand-gradient">MISTRI</span><span class="text-brand-900">APP</span>
+        </span>
+      </div>
+      <button type="button" data-action="click->mobile-menu#close" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-50" aria-label="Close navigation menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <nav class="p-5 overflow-y-auto flex-1 flex flex-col gap-2">
+      <%= link_to t("nav.services"), categories_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+      <%= link_to t("nav.find_mistri"), mistri_mistris_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+      <%= link_to t("nav.how_it_works"), how_it_works_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+      <%= link_to t("nav.help_center"), help_center_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+      <%= link_to t("nav.about"), about_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+      <%= link_to t("nav.contact"), new_contact_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-ink hover:bg-indigo-50 hover:text-indigo-700" %>
+      <hr class="my-2 border-slate-100">
+      <% if Current.user %>
+        <% if Current.user.mistri? %>
+          <%= link_to "Mistri Portal", mistri_dashboard_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-indigo-700 bg-indigo-50" %>
+          <%= link_to "Wallet & Earnings", mistri_earnings_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-700" %>
+        <% else %>
+          <%= link_to "My Bookings", bookings_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-indigo-700 bg-indigo-50" %>
+        <% end %>
+        <%= button_to t("nav.sign_out"), session_path, method: :delete, class: "w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50" %>
+      <% else %>
+        <%= link_to t("nav.sign_in"), new_session_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-gradient text-center" %>
+        <%= link_to t("nav.sign_up"), sign_up_path, class: "px-3 py-2.5 rounded-xl text-sm font-bold text-indigo-700 border border-indigo-200 text-center" %>
+      <% end %>
+    </nav>
+  </aside>
+</header>

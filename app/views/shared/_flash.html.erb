@@ -1,0 +1,13 @@
+<% if flash.any? %>
+  <div id="flash-messages" class="fixed top-20 right-4 left-4 sm:left-auto sm:right-6 z-[100] flex flex-col gap-2.5 max-w-sm">
+    <% flash.each do |type, message| %>
+      <% next if message.blank? %>
+      <% is_alert = %w[alert error].include?(type.to_s) %>
+      <div data-controller="flash"
+           class="flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 shadow-lg transition-all duration-200 <%= is_alert ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900' %>">
+        <p class="text-sm font-semibold leading-snug"><%= message %></p>
+        <button type="button" data-action="flash#dismiss" class="text-xs font-bold opacity-60 hover:opacity-100 cursor-pointer">✕</button>
+      </div>
+    <% end %>
+  </div>
+<% end %>

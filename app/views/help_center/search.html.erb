@@ -1,0 +1,29 @@
+<% content_for :title, "Search Help — MistriApp" %>
+
+<section class="page-frame py-10 max-w-4xl space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <%= link_to "← Back to Help Center", help_center_path, class: "text-xs font-bold text-indigo-700 hover:underline" %>
+      <h1 class="mt-2 text-2xl font-extrabold text-ink">
+        <%= @query.present? ? "Help results for “#{@query}”" : "All Help Articles" %>
+      </h1>
+    </div>
+  </div>
+
+  <% if @articles.any? %>
+    <div class="space-y-3">
+      <% @articles.each do |article| %>
+        <%= link_to help_center_article_path(article.category_slug, article.slug), class: "block rounded-2xl border border-line bg-white p-5 hover:border-indigo-300 transition" do %>
+          <p class="text-xs font-bold text-indigo-700"><%= article.display_category_name %></p>
+          <h2 class="mt-1 text-base font-extrabold text-ink"><%= article.display_title %></h2>
+          <p class="mt-1 text-sm text-ink-muted line-clamp-2"><%= article.display_body %></p>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="rounded-2xl border border-line bg-white p-8 text-center">
+      <p class="font-bold text-ink">No articles matched "<%= @query %>".</p>
+      <%= link_to "Contact support", new_contact_path, class: "mt-4 btn-primary" %>
+    </div>
+  <% end %>
+</section>

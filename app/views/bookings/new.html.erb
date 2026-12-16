@@ -1,0 +1,90 @@
+<% content_for :title, "Book #{@category.display_name} — MistriApp" %>
+
+<section class="page-frame py-8 max-w-3xl space-y-6">
+  <nav class="text-xs font-semibold text-ink-muted flex items-center gap-2">
+    <%= link_to "Home", root_path, class: "hover:text-indigo-700" %> /
+    <%= link_to @category.display_name, category_path(@category), class: "hover:text-indigo-700" %> /
+    <span class="text-ink">New Booking</span>
+  </nav>
+
+  <div class="rounded-3xl border border-indigo-100 bg-white p-6 sm:p-8 shadow-sm">
+    <div class="flex items-center gap-4 pb-5 border-b border-slate-100">
+      <%= service_illustration_svg(@category.illustration_key, classes: "h-14 w-auto") %>
+      <div>
+        <h1 class="text-2xl font-extrabold text-ink">Book a <%= @category.display_name %></h1>
+        <p class="text-xs sm:text-sm text-ink-muted">
+          <% if @mistri %>
+            Requesting <strong><%= @mistri.name %></strong> • Free to request quotes, pay only after work is done.
+          <% else %>
+            Describe your work once. Verified <%= @category.display_name.downcase %>s near you will send quotes.
+          <% end %>
+        </p>
+      </div>
+    </div>
+
+    <%= form_with model: [@category, @booking], local: true, class: "mt-6 space-y-4" do |f| %>
+      <% if @booking.errors.any? %>
+        <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 space-y-1">
+          <% @booking.errors.full_messages.each do |msg| %>
+            <p>• <%= msg %></p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= f.hidden_field :mistri_id, value: @mistri&.id %>
+
+      <div>
+        <%= f.label :title, "What work needs to be done? *", class: "block text-xs font-bold text-ink mb-1.5" %>
+        <%= f.text_field :title, required: true, placeholder: "e.g. Bathroom tap leakage & sink pipe replacement", class: "form-input" %>
+      </div>
+
+      <div>
+        <%= f.label :description, "Work details *", class: "block text-xs font-bold text-ink mb-1.5" %>
+        <%= f.text_area :description, required: true, rows: 4, placeholder: "Describe the issue, room/floor, or material requirements so mistris can give an accurate quote…", class: "form-input" %>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <%= f.label :preferred_date, "Preferred Date *", class: "block text-xs font-bold text-ink mb-1.5" %>
+          <%= f.date_field :preferred_date, required: true, min: Date.current, class: "form-input" %>
+        </div>
+        <div>
+          <%= f.label :preferred_slot, "Preferred Time Slot", class: "block text-xs font-bold text-ink mb-1.5" %>
+          <%= f.select :preferred_slot, Booking::TIME_SLOTS, {}, class: "form-input" %>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <%= f.label :city, "City / Area", class: "block text-xs font-bold text-ink mb-1.5" %>
+          <%= f.text_field :city, placeholder: "e.g. Indore / Rewa", class: "form-input" %>
+        </div>
+        <div>
+          <%= f.label :phone, "Contact Phone", class: "block text-xs font-bold text-ink mb-1.5" %>
+          <%= f.telephone_field :phone, placeholder: "+91 98765 43210", class: "form-input" %>
+        </div>
+      </div>
+
+      <div>
+        <%= f.label :address, "Full Service Address *", class: "block text-xs font-bold text-ink mb-1.5" %>
+        <%= f.text_field :address, required: true, placeholder: "House no., street, landmark", class: "form-input" %>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <%= f.label :budget, "Estimated Budget (₹, optional)", class: "block text-xs font-bold text-ink mb-1.5" %>
+          <%= f.number_field :budget, min: 50, placeholder: "e.g. 800", class: "form-input" %>
+        </div>
+        <div>
+          <%= f.label :photo, "Add a photo of the problem (optional)", class: "block text-xs font-bold text-ink mb-1.5" %>
+          <%= f.file_field :photo, accept: "image/*", class: "form-input py-2 text-xs" %>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-between gap-4">
+        <p class="text-xs text-ink-muted">No advance payment required.</p>
+        <%= f.submit "Book Service Now", class: "btn-primary bg-brand-gradient px-6 h-12" %>
+      </div>
+    <% end %>
+  </div>
+</section>

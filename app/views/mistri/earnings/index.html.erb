@@ -1,0 +1,55 @@
+<% content_for :title, "Wallet & Earnings — MistriApp" %>
+
+<section class="page-frame py-8 max-w-5xl space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-ink">Wallet &amp; Earnings</h1>
+      <p class="text-sm text-ink-muted">Track completed job earnings, bonuses, and payout requests.</p>
+    </div>
+    <%= link_to "← Back to Mistri Portal", mistri_dashboard_path, class: "btn-secondary btn-sm" %>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="panel-night rounded-3xl p-6 text-white">
+      <p class="text-xs font-bold uppercase text-indigo-200">Available Balance</p>
+      <p class="mt-2 text-3xl font-extrabold">₹<%= ActiveSupport::NumberHelper.number_to_delimited(@balance) %></p>
+    </div>
+    <div class="rounded-3xl border border-line bg-white p-6">
+      <p class="text-xs font-bold uppercase text-ink-muted">Total Earned</p>
+      <p class="mt-2 text-3xl font-extrabold text-emerald-700">₹<%= ActiveSupport::NumberHelper.number_to_delimited(@total_earned) %></p>
+    </div>
+    <div class="rounded-3xl border border-line bg-white p-6">
+      <p class="text-xs font-bold uppercase text-ink-muted">Total Withdrawn</p>
+      <p class="mt-2 text-3xl font-extrabold text-ink">₹<%= ActiveSupport::NumberHelper.number_to_delimited(@total_withdrawn) %></p>
+    </div>
+  </div>
+
+  <div class="rounded-3xl border border-line bg-white p-6 shadow-sm">
+    <h2 class="text-base font-extrabold text-ink">Request Payout</h2>
+    <%= form_with url: mistri_withdraw_earnings_path, method: :post, local: true, class: "mt-3 flex flex-wrap items-center gap-3" do |f| %>
+      <%= f.number_field :amount, min: 10, max: @balance, placeholder: "Amount in ₹", required: true, class: "form-input max-w-xs" %>
+      <%= f.submit "Withdraw to Bank / UPI", class: "btn-primary bg-brand-gradient" %>
+    <% end %>
+  </div>
+
+  <div class="rounded-3xl border border-line bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-extrabold text-ink mb-4">Transaction History</h2>
+    <% if @transactions.any? %>
+      <div class="divide-y divide-slate-100">
+        <% @transactions.each do |tx| %>
+          <div class="py-3 flex items-center justify-between gap-4 text-sm">
+            <div>
+              <p class="font-bold text-ink"><%= tx.description %></p>
+              <p class="text-xs text-ink-muted"><%= tx.kind.humanize %> • <%= tx.created_at.strftime("%d %b %Y, %I:%M %p") %></p>
+            </div>
+            <span class="font-extrabold <%= tx.amount.positive? ? 'text-emerald-700' : 'text-rose-600' %>">
+              <%= tx.amount.positive? ? "+₹#{tx.amount}" : "-₹#{tx.amount.abs}" %>
+            </span>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-ink-muted">No transactions recorded yet.</p>
+    <% end %>
+  </div>
+</section>

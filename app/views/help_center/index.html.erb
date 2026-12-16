@@ -1,0 +1,53 @@
+<% content_for :title, "Help Center — MistriApp" %>
+
+<section class="hero-wash border-b border-line py-10 sm:py-12">
+  <div class="page-frame max-w-3xl text-center mx-auto">
+    <p class="text-xs font-bold uppercase tracking-widest text-indigo-700">Help Center</p>
+    <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-ink">How can we help you today?</h1>
+
+    <%= form_with url: help_center_search_path, method: :get, local: true, class: "mt-6 flex items-center gap-2 rounded-2xl bg-white p-2 shadow-md border border-indigo-100" do |f| %>
+      <%= f.search_field :query, placeholder: "e.g. cancel a booking, verified badge", class: "flex-1 min-w-0 border-0 bg-transparent px-3 py-2 text-sm text-ink outline-none" %>
+      <%= f.submit "Search", class: "btn-primary bg-brand-gradient btn-sm" %>
+    <% end %>
+  </div>
+</section>
+
+<section class="page-frame py-10 space-y-10 max-w-5xl">
+  <div>
+    <h2 class="text-xl font-extrabold text-ink mb-4">Browse by topic</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <% @categories.each do |slug, articles| %>
+        <% first = articles.first %>
+        <%= link_to help_center_category_path(slug), class: "rounded-2xl border border-line bg-white p-5 shadow-sm hover:border-indigo-300 transition block" do %>
+          <h3 class="font-extrabold text-ink"><%= first.display_category_name %></h3>
+          <p class="mt-1.5 text-xs text-ink-muted leading-relaxed"><%= first.category_description %></p>
+          <p class="mt-3 text-xs font-bold text-indigo-700"><%= pluralize(articles.count, "article") %> →</p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-extrabold text-ink">Popular articles</h2>
+    <p class="text-sm text-ink-muted mt-1">What other customers and mistris are reading</p>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <% @popular_articles.each do |article| %>
+        <%= link_to help_center_article_path(article.category_slug, article.slug), class: "rounded-2xl border border-line bg-white px-5 py-4 flex items-center justify-between gap-3 hover:border-indigo-300 transition" do %>
+          <div>
+            <p class="font-bold text-sm text-ink"><%= article.display_title %></p>
+            <p class="text-xs text-indigo-700 font-semibold mt-0.5"><%= article.display_category_name %></p>
+          </div>
+          <span class="text-indigo-600 font-bold">→</span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="rounded-3xl border border-indigo-100 bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-lg font-extrabold text-ink">Still need help?</h2>
+      <p class="text-sm text-ink-muted mt-1">Our support team is available Monday to Saturday, 9 AM – 7 PM IST. Tell us your booking ID and we'll sort it out.</p>
+    </div>
+    <%= link_to "Contact support", new_contact_path, class: "btn-primary bg-brand-gradient shrink-0" %>
+  </div>
+</section>

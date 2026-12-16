@@ -1,0 +1,26 @@
+<% content_for :title, "#{@article.display_title} — Help Center" %>
+
+<section class="page-frame py-10 max-w-4xl space-y-8">
+  <nav class="text-xs font-semibold text-ink-muted flex items-center gap-2">
+    <%= link_to "Help Center", help_center_path, class: "hover:text-indigo-700" %> /
+    <%= link_to @article.display_category_name, help_center_category_path(@article.category_slug), class: "hover:text-indigo-700" %> /
+    <span class="text-ink truncate"><%= @article.display_title %></span>
+  </nav>
+
+  <article class="rounded-3xl border border-line bg-white p-6 sm:p-10 shadow-sm space-y-4">
+    <span class="inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700"><%= @article.display_category_name %></span>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-ink"><%= @article.display_title %></h1>
+    <div class="text-sm sm:text-base text-ink-muted leading-relaxed whitespace-pre-line"><%= @article.display_body %></div>
+  </article>
+
+  <% if @related.any? %>
+    <div>
+      <h2 class="text-lg font-extrabold text-ink mb-3">Related articles</h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <% @related.each do |rel| %>
+          <%= link_to rel.display_title, help_center_article_path(rel.category_slug, rel.slug), class: "rounded-2xl border border-line bg-white p-4 text-sm font-bold text-ink hover:border-indigo-300" %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</section>

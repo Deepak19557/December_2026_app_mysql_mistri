@@ -1,0 +1,82 @@
+<footer class="site-footer relative mt-14 text-white">
+  <svg class="block w-full h-6 sm:h-8 text-night-800 -mb-px" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="currentColor" d="M0 40h1440V0C1300 22 1080 34 820 36 520 38 220 36 0 40z"/>
+  </svg>
+
+  <div class="relative overflow-hidden bg-gradient-to-br from-night-700 via-night-800 to-night-900 pb-10 pt-6">
+    <div class="pointer-events-none absolute -left-24 bottom-[-120px] h-64 w-[520px] rounded-[50%] bg-white/5" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute right-[-140px] top-[-60px] h-56 w-[420px] rounded-[50%] bg-white/5" aria-hidden="true"></div>
+
+    <div class="relative max-w-[1320px] mx-auto px-5 xl:px-6">
+      <div class="flex flex-col lg:flex-row gap-8 pb-8 justify-between">
+        <div class="lg:w-[230px] shrink-0">
+          <%= link_to root_path, class: "inline-flex items-center gap-2.5" do %>
+            <%= brand_mark_svg(classes: "h-[28px] w-[28px] shrink-0") %>
+            <span class="text-[19px] font-extrabold tracking-[-0.02em] leading-none">
+              <span class="text-white/70">MISTRI</span>APP
+            </span>
+          <% end %>
+          <p class="mt-3 text-[13px] leading-[1.5] text-white/85"><%= t("tagline") %></p>
+          <div class="flex gap-2.5 mt-4">
+            <a href="#whatsapp" aria-label="WhatsApp" class="w-[28px] h-[28px] rounded-full bg-[#25D366] flex items-center justify-center text-white hover:scale-110 transition-transform text-xs font-bold">W</a>
+            <a href="#facebook" aria-label="Facebook" class="w-[28px] h-[28px] rounded-full bg-[#1877F2] flex items-center justify-center text-white hover:scale-110 transition-transform text-xs font-bold">f</a>
+            <a href="#instagram" aria-label="Instagram" class="w-[28px] h-[28px] rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] flex items-center justify-center text-white hover:scale-110 transition-transform text-xs font-bold">ig</a>
+            <a href="#youtube" aria-label="YouTube" class="w-[28px] h-[28px] rounded-full bg-[#FF0000] flex items-center justify-center text-white hover:scale-110 transition-transform text-xs font-bold">▶</a>
+          </div>
+        </div>
+
+        <nav class="grid grid-cols-2 sm:grid-cols-3 gap-8 lg:flex-1 lg:max-w-[460px] lg:justify-between" aria-label="Footer">
+          <div>
+            <h3 class="font-bold text-[13.5px] uppercase tracking-wide underline underline-offset-4 decoration-white/40 mb-3">Services</h3>
+            <ul class="space-y-1 text-[13px]">
+              <% Category.ordered.limit(5).each do |cat| %>
+                <li><%= link_to cat.display_name, category_path(cat), class: "text-white/85 hover:text-white transition-colors" %></li>
+              <% end %>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-bold text-[13.5px] uppercase tracking-wide underline underline-offset-4 decoration-white/40 mb-3">Workers</h3>
+            <ul class="space-y-1 text-[13px]">
+              <li><%= link_to "Join as Mistri", sign_up_path(role: "mistri"), class: "text-white/85 hover:text-white transition-colors" %></li>
+              <li><%= link_to "Join as Customer", sign_up_path(role: "customer"), class: "text-white/85 hover:text-white transition-colors" %></li>
+              <li><%= link_to "Wallet & Earning", mistri_earnings_path, class: "text-white/85 hover:text-white transition-colors" %></li>
+              <li><%= link_to "How It Works", how_it_works_path, class: "text-white/85 hover:text-white transition-colors" %></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-bold text-[13.5px] uppercase tracking-wide underline underline-offset-4 decoration-white/40 mb-3">Company</h3>
+            <ul class="space-y-1 text-[13px]">
+              <li><%= link_to "About Us", about_path, class: "text-white/85 hover:text-white transition-colors" %></li>
+              <li><%= link_to "Contact Us", new_contact_path, class: "text-white/85 hover:text-white transition-colors" %></li>
+              <li><%= link_to "Help Center", help_center_path, class: "text-white/85 hover:text-white transition-colors" %></li>
+              <li><%= link_to "Terms & Conditions", page_path("terms-of-service"), class: "text-white/85 hover:text-white transition-colors" %></li>
+              <li><%= link_to "Privacy Policy", page_path("privacy-policy"), class: "text-white/85 hover:text-white transition-colors" %></li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="lg:w-[290px] lg:border-l lg:border-white/25 lg:pl-8">
+          <h3 class="font-bold text-[17px]">Need Help?</h3>
+          <p class="mt-1 text-[13px] leading-[1.45] text-white/85">Send us a message and we'll get back to you as soon as possible.</p>
+          <%= form_with url: new_contact_path, method: :get, local: true, class: "mt-3 flex h-[40px] rounded-full bg-white p-[2px] shadow-sm" do |f| %>
+            <label class="relative flex-1 min-w-0">
+              <span class="sr-only">Your email address</span>
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              <%= f.email_field :email, placeholder: "Your email address", class: "h-full w-full rounded-full bg-transparent pl-8 pr-2 text-[13px] text-ink placeholder-slate-400 outline-none border-0 focus:ring-0" %>
+            </label>
+            <button type="submit" class="rounded-full bg-brand-gradient px-4 text-[13px] font-bold text-white hover:brightness-110 transition cursor-pointer">Get Help</button>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="border-t border-white/15 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-white/90">
+        <span>&copy; <%= Time.current.year %> MistriApp. All rights reserved.</span>
+        <div class="flex items-center gap-3">
+          <%= link_to "Privacy Policy", page_path("privacy-policy"), class: "hover:text-white transition-colors" %>
+          <span class="text-white/40">|</span>
+          <%= link_to "Terms & Conditions", page_path("terms-of-service"), class: "hover:text-white transition-colors" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

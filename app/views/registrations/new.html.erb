@@ -1,0 +1,136 @@
+<% content_for :title, "Sign Up — MistriApp" %>
+
+<section class="page-frame py-8 sm:py-12">
+  <div class="mx-auto max-w-5xl overflow-hidden rounded-[28px] border border-indigo-100 bg-white shadow-xl grid lg:grid-cols-[0.9fr_1.1fr]">
+    <!-- Left Panel -->
+    <div class="panel-night p-8 sm:p-10 text-white flex flex-col justify-between gap-8">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <%= brand_mark_svg(classes: "h-9 w-9") %>
+          <span class="text-xl font-extrabold tracking-tight"><span class="text-white/75">MISTRI</span>APP</span>
+        </div>
+        <h1 class="mt-6 text-2xl sm:text-3xl font-extrabold leading-tight">Create a Free Account</h1>
+        <p class="mt-3 text-sm text-indigo-100 leading-relaxed">
+          Join MistriApp today to find reliable local service professionals or grow your independent trade business with zero hassle.
+        </p>
+
+        <ul class="mt-6 space-y-3 text-xs sm:text-sm">
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-400 text-indigo-950 font-bold">✓</span>
+            <span><strong>Trusted &amp; Verified:</strong> Background checked and community rated professionals.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-400 text-indigo-950 font-bold">✓</span>
+            <span><strong>Fast &amp; Easy Booking:</strong> Get quotes and hire the right help on time.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-400 text-indigo-950 font-bold">✓</span>
+            <span><strong>100% Secure:</strong> Pay only after the work is completed.</span>
+          </li>
+        </ul>
+      </div>
+
+      <p class="text-xs font-bold text-indigo-200">Join the MistriApp Family</p>
+    </div>
+
+    <!-- Right Form -->
+    <div class="p-8 sm:p-10" data-controller="signup-role">
+      <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Get Started</p>
+      <h2 class="mt-1 text-2xl font-extrabold text-ink">Sign Up</h2>
+      <p class="mt-1 text-sm text-ink-muted">Get started with your new account in less than a minute.</p>
+
+      <%= form_with model: @user, url: sign_up_path, local: true, class: "mt-5 space-y-4" do |f| %>
+        <% if @user.errors.any? %>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 space-y-1">
+            <% @user.errors.full_messages.each do |msg| %>
+              <p>• <%= msg %></p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%= f.hidden_field :role, data: { signup_role_target: "roleInput" } %>
+
+        <!-- Role Toggle -->
+        <div class="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
+          <button type="button" data-signup-role-target="customerBtn" data-action="signup-role#selectCustomer" class="rounded-xl py-2.5 text-sm font-bold transition cursor-pointer">
+            Customer
+          </button>
+          <button type="button" data-signup-role-target="mistriBtn" data-action="signup-role#selectMistri" class="rounded-xl py-2.5 text-sm font-bold transition cursor-pointer">
+            Mistri
+          </button>
+        </div>
+
+        <!-- Mistri Category + Rates -->
+        <div data-signup-role-target="categoryGroup" class="hidden space-y-3 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+          <div>
+            <%= f.label :category_id, "Work Category *", class: "block text-xs font-bold text-ink mb-1.5" %>
+            <%= f.collection_select :category_id, @categories, :id, :name, { prompt: "Select your trade..." }, data: { signup_role_target: "categorySelect" }, class: "form-input" %>
+          </div>
+          <div data-signup-role-target="mistriExtras" class="grid grid-cols-2 gap-3">
+            <div>
+              <%= f.label :experience_years, "Experience (Years)", class: "block text-xs font-bold text-ink mb-1" %>
+              <%= f.number_field :experience_years, min: 0, max: 60, value: @user.experience_years || 2, class: "form-input" %>
+            </div>
+            <div>
+              <%= f.label :daily_rate, "Starting Rate (₹)", class: "block text-xs font-bold text-ink mb-1" %>
+              <%= f.number_field :daily_rate, min: 50, placeholder: "e.g. 500", class: "form-input" %>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <%= f.label :name, "Full Name *", class: "block text-xs font-bold text-ink mb-1" %>
+            <%= f.text_field :name, required: true, placeholder: "Enter your full name", class: "form-input" %>
+          </div>
+          <div>
+            <%= f.label :phone, "Phone Number *", class: "block text-xs font-bold text-ink mb-1" %>
+            <%= f.telephone_field :phone, required: true, placeholder: "+91 98765 43210", class: "form-input" %>
+          </div>
+        </div>
+
+        <div>
+          <%= f.label :email_address, "Email Address *", class: "block text-xs font-bold text-ink mb-1" %>
+          <%= f.email_field :email_address, required: true, placeholder: "Enter your email address", class: "form-input" %>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <%= f.label :city, "City *", class: "block text-xs font-bold text-ink mb-1" %>
+            <%= f.text_field :city, placeholder: "e.g. Rewa / Indore", class: "form-input" %>
+          </div>
+          <div>
+            <%= f.label :address, "Address *", class: "block text-xs font-bold text-ink mb-1" %>
+            <%= f.text_field :address, required: true, placeholder: "Enter your address", class: "form-input" %>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <%= f.label :password, "Password *", class: "block text-xs font-bold text-ink mb-1" %>
+            <%= f.password_field :password, required: true, placeholder: "Create a password", class: "form-input" %>
+          </div>
+          <div>
+            <%= f.label :password_confirmation, "Confirm Password *", class: "block text-xs font-bold text-ink mb-1" %>
+            <%= f.password_field :password_confirmation, required: true, placeholder: "Confirm your password", class: "form-input" %>
+          </div>
+        </div>
+
+        <label class="flex items-start gap-2.5 text-xs text-ink-muted cursor-pointer">
+          <%= f.check_box :terms_accepted, { required: true, class: "mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600" }, "1", "0" %>
+          <span>
+            I agree to the <%= link_to "Terms of Service", page_path("terms-of-service"), class: "font-bold text-indigo-700 underline" %>
+            and <%= link_to "Privacy Policy", page_path("privacy-policy"), class: "font-bold text-indigo-700 underline" %>
+          </span>
+        </label>
+
+        <%= f.submit "Create Account", class: "btn-primary bg-brand-gradient w-full h-12 text-sm shadow-md shadow-indigo-200" %>
+      <% end %>
+
+      <p class="mt-5 text-center text-sm text-ink-muted">
+        Already have an account?
+        <%= link_to "Sign In", new_session_path, class: "font-bold text-indigo-700 hover:underline" %>
+      </p>
+    </div>
+  </div>
+</section>

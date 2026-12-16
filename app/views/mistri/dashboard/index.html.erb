@@ -1,0 +1,97 @@
+<% content_for :title, "Mistri Portal — MistriApp" %>
+
+<section class="page-frame py-8 max-w-6xl space-y-8">
+  <div class="rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+      <%= mistri_avatar_html(Current.user, size: "h-16 w-16") %>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-extrabold text-ink"><%= Current.user.name %></h1>
+          <%= verified_shield_badge_svg if Current.user.verified? %>
+        </div>
+        <p class="text-sm text-ink-muted">
+          <%= Current.user.category&.display_name || "Mistri" %> • <%= Current.user.experience_years %>+ Years
+          • Wallet: <strong class="text-emerald-700">₹<%= Current.user.wallet_balance %></strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <%= button_to mistri_availability_path, method: :patch, class: "btn-secondary btn-sm" do %>
+        <span class="h-2 w-2 rounded-full <%= Current.user.available? ? 'bg-emerald-500' : 'bg-slate-400' %>"></span>
+        <%= Current.user.available? ? "Status: Available Now" : "Status: Busy" %>
+      <% end %>
+      <%= link_to "Wallet & Earnings", mistri_earnings_path, class: "btn-primary btn-sm bg-brand-gradient" %>
+    </div>
+  </div>
+
+  <!-- Open Customer Bookings in Mistri's Trade -->
+  <div class="space-y-4">
+    <h2 class="text-xl font-extrabold text-ink">Open <%= Current.user.category&.display_name %> Requests (<%= @open_bookings.count %>)</h2>
+    <% if @open_bookings.any? %>
+      <div class="grid gap-4 md:grid-cols-2">
+        <% @open_bookings.each do |booking| %>
+          <div class="rounded-2xl border border-line bg-white p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md"><%= booking.booking_code %></span>
+                <%= booking_status_badge(booking.status) %>
+              </div>
+              <h3 class="mt-2 text-base font-extrabold text-ink"><%= booking.title %></h3>
+              <p class="mt-1 text-xs text-ink-muted line-clamp-2"><%= booking.description %></p>
+              <p class="mt-2 text-xs text-ink-muted">
+                <strong><%= booking.city.presence || booking.address %></strong> • <%= booking.preferred_date.strftime("%d %b %Y") %>
+                <% if booking.budget.present? %> • Est. Budget: <strong>₹<%= booking.budget %></strong><% end %>
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <span class="text-xs text-ink-muted"><%= pluralize(booking.quotes.count, "quote") %> sent</span>
+              <%= link_to "View & Quote →", booking_path(booking), class: "btn-primary btn-sm bg-brand-gradient" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="rounded-2xl border border-line bg-white p-6 text-sm text-ink-muted">
+        No open requests in <%= Current.user.category&.display_name %> right now. Check back soon!
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Active & Completed Jobs -->
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="rounded-3xl border border-line bg-white p-6 shadow-sm space-y-3">
+      <h2 class="text-lg font-extrabold text-ink">Active Jobs (<%= @active_jobs.count %>)</h2>
+      <% if @active_jobs.any? %>
+        <% @active_jobs.each do |job| %>
+          <div class="rounded-2xl border border-slate-100 bg-canvas p-4 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-sm text-ink"><%= job.title %></p>
+              <p class="text-xs text-ink-muted"><%= job.customer.name %> • ₹<%= job.agreed_price %> • <%= job.preferred_date.strftime("%d %b") %></p>
+            </div>
+            <%= link_to "Open", booking_path(job), class: "btn-secondary btn-sm" %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="text-sm text-ink-muted">No active hired jobs yet.</p>
+      <% end %>
+    </div>
+
+    <div class="rounded-3xl border border-line bg-white p-6 shadow-sm space-y-3">
+      <h2 class="text-lg font-extrabold text-ink">My Quotes (<%= @my_quotes.count %>)</h2>
+      <% if @my_quotes.any? %>
+        <% @my_quotes.each do |q| %>
+          <div class="rounded-2xl border border-slate-100 bg-canvas p-4 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-sm text-ink"><%= q.booking.title %></p>
+              <p class="text-xs text-ink-muted">Quoted: <strong class="text-teal-700">₹<%= q.amount %></strong> • Status: <strong><%= q.status.humanize %></strong></p>
+            </div>
+            <%= link_to "View", booking_path(q.booking), class: "btn-secondary btn-sm" %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="text-sm text-ink-muted">You haven't submitted any quotes yet.</p>
+      <% end %>
+    </div>
+  </div>
+</section>
